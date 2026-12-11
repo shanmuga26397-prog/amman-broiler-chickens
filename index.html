@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#245d3d"><link rel="manifest" href="manifest.webmanifest">
+<title>Amman Broiler Chickens</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#202820;background:#f5f7f4}*{box-sizing:border-box}
+body{margin:0}.wrap{max-width:620px;margin:auto;padding:14px}.hero{background:#245d3d;color:white;padding:20px;border-radius:16px}
+h1{font-size:23px;margin:4px 0}.muted{color:#66736a;font-size:13px}.hero .muted{color:#e1eee4}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:14px 0;gap:8px}
+button,select,input{font:inherit}button{border:0;border-radius:9px;padding:11px 13px;cursor:pointer}
+.primary{background:#245d3d;color:white;font-weight:bold}.light{background:white;border:1px solid #d8e0d9}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;background:#e6ece7}.tabs button.active{background:#245d3d;color:white}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card,.panel{background:white;border:1px solid #e0e6e0;border-radius:13px;padding:13px}
+.emoji{font-size:30px}.card h3{font-size:15px;min-height:35px;margin:7px 0}.price{font-weight:bold;margin:7px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.qty{display:flex;align-items:center;gap:10px}
+input,select{width:100%;padding:11px;border:1px solid #d5ded6;border-radius:9px;background:white;margin:5px 0 10px}
+label{font-size:13px;font-weight:bold}.panel{margin-top:13px}.cartline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #edf0ed;font-size:14px}
+.hidden{display:none}.full{width:100%;margin-top:8px}.notice{font-size:13px;margin-top:10px;line-height:1.5}
+.order{border-top:1px solid #e5eae5;padding:12px 0;font-size:13px}
+@media(max-width:360px){.products{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div>🐓 FRESH • CLEAN • QUALITY</div><h1>AMMAN BROILER CHICKENS</h1><div class="muted">Nagama Naicken Palayam, Pattanam, Coimbatore</div><div class="muted">Home delivery • வீட்டு டெலிவரி</div></header>
+<div class="toolbar"><b id="welcome">Welcome! வணக்கம்!</b><select id="language" aria-label="Language" style="width:auto;margin:0"><option value="en">English</option><option value="ta">தமிழ்</option></select></div>
+<div class="tabs"><button id="customerTab" class="active">🛒 Customer</button><button id="ownerTab">📊 Shop owner</button></div>
+<section id="customer">
+<h2 id="productHeading">Fresh chicken products</h2><div class="muted" id="deliveryText">Choose your chicken and quantity.</div>
+<div class="products" id="products"></div>
+<div class="panel"><h2 id="cartHeading">Your cart</h2><div id="cart"></div><div class="row"><b>Total</b><b id="total">₹0</b></div>
+<h3>Delivery details / டெலிவரி விவரங்கள்</h3>
+<label>Name / பெயர்</label><input id="customerName" placeholder="Your name">
+<label>Mobile / கைபேசி எண்</label><input id="phone" type="tel" maxlength="10" placeholder="10-digit mobile number">
+<label>Delivery address / முகவரி</label><input id="address" placeholder="Full delivery address">
+<button class="primary full" id="place">Place order & WhatsApp</button><div id="message" class="notice" aria-live="polite"></div>
+</div></section>
+<section id="owner" class="hidden">
+<h2>Owner dashboard / உரிமையாளர் பகுதி</h2><div class="panel"><div class="row"><span>Orders / ஆர்டர்கள்</span><b id="orderCount">0</b></div><div class="row"><span>Demo sales / விற்பனை</span><b id="sales">₹0</b></div></div>
+<div class="panel"><h3>Product prices / பொருட்களின் விலை</h3><div id="priceEditor"></div></div>
+<div class="panel"><h3>Orders / ஆர்டர்கள்</h3><div id="orders">No orders yet.</div></div>
+<p class="muted">Owner screen is a prototype only. Add secure owner login and a shared database before live business use.</p>
+</section>
+<footer class="muted" style="text-align:center;padding:18px">Amman Broiler Chickens • Loganathan • 99653 78725</footer>
+</main>
+<script>
+const WA='919965378725';
+const products=[
+{id:1,en:'Whole chicken with skin',ta:'தோலுடன் முழு கோழி',price:220,emoji:'🍗'},
+{id:2,en:'Whole chicken without skin',ta:'தோல் இல்லாத முழு கோழி',price:230,emoji:'🍗'},
+{id:3,en:'Boneless chicken',ta:'எலும்பில்லா கோழி',price:320,emoji:'🥩'},
+{id:4,en:'Chicken leg',ta:'கோழிக்கால்',price:260,emoji:'🍗'},
+{id:5,en:'Chicken liver',ta:'கோழி ஈரல்',price:160,emoji:'🥘'},
+{id:6,en:'Chicken gizzard',ta:'கோழி குடல்',price:180,emoji:'🍖'}
+];
+let cart={},orders=[],lang='en';
+const $=id=>document.getElementById(id),money=n=>'₹'+n.toLocaleString('en-IN');
+function name(p){return p[lang]}
+function render(){
+$('products').innerHTML=products.map(p=>`<article class="card"><div class="emoji">${p.emoji}</div><h3>${name(p)}</h3><div class="price">${money(p.price)} <span class="muted">/ kg</span></div><div class="row"><button class="light" data-dec="${p.id}">−</button><b>${cart[p.id]||0} kg</b><button class="light" data-inc="${p.id}">+</button></div></article>`).join('');
+const chosen=products.filter(p=>cart[p.id]);let total=chosen.reduce((s,p)=>s+p.price*cart[p.id],0);
+$('cart').innerHTML=chosen.length?chosen.map(p=>`<div class="cartline"><span>${name(p)} × ${cart[p.id]} kg</span><b>${money(p.price*cart[p.id])}</b></div>`).join(''):'Your cart is empty / கூடை காலியாக உள்ளது';
+$('total').textContent=money(total);
+$('priceEditor').innerHTML=products.map(p=>`<label>${p.en} – ₹/kg</label><input type="number" min="1" data-price="${p.id}" value="${p.price}">`).join('');
+$('orderCount').textContent=orders.length;$('sales').textContent=money(orders.reduce((s,o)=>s+o.total,0));
+$('orders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Order #${o.id} – ${money(o.total)}</b><br>${o.name} • ${o.phone}<br>${o.address}<br>${o.items}<br><b>${o.status}</b> <button class="light" data-ready="${o.id}">Mark ready</button></div>`).join(''):'No orders yet.';
+}
+$('products').addEventListener('click',e=>{let a=e.target.closest('[data-inc]'),b=e.target.closest('[data-dec]');if(a){let id=+a.dataset.inc;cart[id]=(cart[id]||0)+1}if(b){let id=+b.dataset.dec;cart[id]=Math.max(0,(cart[id]||0)-1)}render()});
+$('priceEditor').addEventListener('change',e=>{if(e.target.dataset.price){let p=products.find(x=>x.id==e.target.dataset.price);if(+e.target.value>0)p.price=+e.target.value;render()}});
+$('orders').addEventListener('click',e=>{let b=e.target.closest('[data-ready]');if(b){let o=orders.find(x=>x.id==b.dataset.ready);if(o)o.status='Ready';render()}});
+$('place').onclick=()=>{
+let chosen=products.filter(p=>cart[p.id]),namev=$('customerName').value.trim(),phone=$('phone').value.trim(),address=$('address').value.trim();
+if(!chosen.length){$('message').textContent='Please add products to your cart.';return}
+if(!namev||!/^\d{10}$/.test(phone)||!address){$('message').textContent='Enter your name, valid 10-digit mobile and address.';return}
+let total=chosen.reduce((s,p)=>s+p.price*cart[p.id],0),items=chosen.map(p=>`${name(p)} x ${cart[p.id]} kg`).join(', ');
+let order={id:1001+orders.length,name:namev,phone,address,total,items,status:'Pending'};
+orders.unshift(order);
+let msg=`New order for Amman Broiler Chickens\nOrder: ${order.id}\nCustomer: ${namev}\nPhone: ${phone}\nAddress: ${address}\nItems: ${items}\nTotal: ₹${total}`;
+$('message').textContent='WhatsApp is opening. Please press Send to send the order to Loganathan.';
+window.location.href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+cart={};render();
+};
+$('language').onchange=e=>{lang=e.target.value;$('welcome').textContent=lang==='ta'?'வணக்கம்!':'Welcome!';$('productHeading').textContent=lang==='ta'?'கோழி இறைச்சி வகைகள்':'Fresh chicken products';$('deliveryText').textContent=lang==='ta'?'கோழியைத் தேர்ந்தெடுத்து அளவை உள்ளிடவும்.':'Choose your chicken and quantity.';$('cartHeading').textContent=lang==='ta'?'உங்கள் கூடை':'Your cart';render()};
+function tab(which){$('customer').classList.toggle('hidden',which!=='customer');$('owner').classList.toggle('hidden',which!=='owner');$('customerTab').classList.toggle('active',which==='customer');$('ownerTab').classList.toggle('active',which==='owner')}
+$('customerTab').onclick=()=>tab('customer');$('ownerTab').onclick=()=>tab('owner');render();
+</script></body></html>

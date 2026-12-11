@@ -1,0 +1,9 @@
+{
+  "name": "Amman Broiler Chickens",
+  "short_name": "Amman Chicken",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f7f4",
+  "theme_color": "#245d3d",
+  "icons": []
+}
